@@ -1,0 +1,114 @@
+<UserControl x:Class="NotchIsland.Views.DropView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:core="clr-namespace:NotchIsland.Core;assembly=NotchIsland.Core"
+             xmlns:v="clr-namespace:NotchIsland.Views"
+             AllowDrop="True">
+    <Grid>
+        <!-- Empty: a dashed drop target -->
+        <Border x:Name="EmptyState" CornerRadius="16" Background="Transparent">
+            <Grid>
+                <Rectangle RadiusX="16" RadiusY="16" StrokeThickness="1.5" StrokeDashArray="4 3" x:Name="Dash" Stroke="#4DFFFFFF" />
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.8">
+                    <TextBlock Text="{x:Static core:Glyphs.Download}" FontFamily="{StaticResource IconFont}" FontSize="22" HorizontalAlignment="Center" />
+                    <TextBlock Text="Drop files here" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                    <TextBlock Text="Then copy, move or share them." FontSize="11" Foreground="{StaticResource SecondaryTextBrush}" HorizontalAlignment="Center" />
+                    <Button Style="{StaticResource PillButton}" Content="Add Files…" HorizontalAlignment="Center" Margin="0,8,0,0" Click="AddFiles" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Files waiting -->
+        <Border x:Name="FullState" CornerRadius="16" Background="{StaticResource PanelBrush}" Padding="10,8">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Style="{StaticResource IconButton}" Content="{x:Static core:Glyphs.Add}" ToolTip="Add files" Click="AddFiles" />
+                        <Button Style="{StaticResource IconButton}" Content="{x:Static core:Glyphs.Copy}" ToolTip="Copy to clipboard" Click="CopyToClipboard" />
+                        <Button Style="{StaticResource IconButton}" Content="{x:Static core:Glyphs.Share}" ToolTip="Share" Click="Share" />
+                        <Button Style="{StaticResource IconButton}" Content="{x:Static core:Glyphs.Delete}" ToolTip="Clear the drop zone" Click="Clear" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Shelf.CountLabel}" FontSize="11" FontWeight="Medium" Foreground="{StaticResource SecondaryTextBrush}" />
+                        <TextBlock Text="{Binding Shelf.StatusMessage}" FontSize="11" Foreground="#30D158" Margin="10,0,0,0" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </DockPanel>
+
+                <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="0,4">
+                    <ItemsControl x:Name="Files" ItemsSource="{Binding Shelf.Items}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Width="70" Margin="0,0,6,0" Background="Transparent" ToolTip="{Binding}" Cursor="Hand"
+                                            MouseLeftButtonDown="FileMouseDown" MouseMove="FileMouseMove" Tag="{Binding}">
+                                    <StackPanel.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="Open" Click="OpenFile" />
+                                            <MenuItem Header="Show in File Explorer" Click="ShowFile" />
+                                            <Separator />
+                                            <MenuItem Header="Remove from Drop Zone" Click="RemoveFile" />
+                                        </ContextMenu>
+                                    </StackPanel.ContextMenu>
+                                    <Image Width="36" Height="36" Loaded="LoadIcon" />
+                                    <TextBlock FontSize="10" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" Margin="0,3,0,0"
+                                               Text="{Binding Converter={x:Static v:FileNameConverter.Instance}}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Copy to" FontSize="10" FontWeight="SemiBold" Foreground="#73FFFFFF" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <ItemsControl ItemsSource="{Binding Shelf.Destinations}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource PillButton}" Padding="8,3" Margin="0,0,5,0" FontSize="10" Click="CopyTo" Tag="{Binding Path}"
+                                            ToolTip="Click to copy. Right-click to move instead.">
+                                        <Button.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="Copy Here" Click="CopyHere" />
+                                                <MenuItem Header="Move Here" Click="MoveHere" />
+                                            </ContextMenu>
+                                        </Button.ContextMenu>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="10" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Name}" Margin="4,0,0,0" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Style="{StaticResource PillButton}" Padding="8,3" FontSize="10" Click="OtherFolder">
+                            <Button.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Copy to Folder…" Click="OtherFolder" />
+                                    <MenuItem Header="Move to Folder…" Click="MoveToFolder" />
+                                </ContextMenu>
+                            </Button.ContextMenu>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{x:Static core:Glyphs.FolderOpen}" FontFamily="{StaticResource IconFont}" FontSize="10" VerticalAlignment="Center" />
+                                <TextBlock Text="Other…" Margin="4,0,0,0" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

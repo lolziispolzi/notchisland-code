@@ -1,0 +1,499 @@
+<Window x:Class="NotchIsland.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="NotchIsland Settings" Width="720" Height="640" MinWidth="620" MinHeight="480"
+        WindowStartupLocation="CenterScreen" FontFamily="{StaticResource UiFont}" FontSize="13"
+        Icon="/Assets/AppIcon.ico">
+    <Window.Resources>
+        <Style TargetType="GroupBox">
+            <Setter Property="Margin" Value="0,0,0,14" />
+            <Setter Property="Padding" Value="10,8" />
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Margin" Value="0,4" />
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#666" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,2,0,6" />
+        </Style>
+        <Style x:Key="Row" TargetType="DockPanel">
+            <Setter Property="Margin" Value="0,4" />
+            <Setter Property="LastChildFill" Value="False" />
+        </Style>
+    </Window.Resources>
+
+    <TabControl Margin="10" TabStripPlacement="Left">
+        <!-- General -->
+        <TabItem Header="General">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="14">
+                    <GroupBox Header="Startup">
+                        <StackPanel>
+                            <CheckBox x:Name="LaunchAtLoginBox" Content="Start NotchIsland when I sign in" Click="LaunchAtLoginChanged" />
+                            <CheckBox Content="Show icon in the notification area" IsChecked="{Binding Settings.ShowTrayIcon}" />
+                            <TextBlock Style="{StaticResource Hint}" Text="Without the icon, open Settings from the gear button in the island." />
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox Header="Behaviour">
+                        <StackPanel>
+                            <DockPanel Style="{StaticResource Row}">
+                                <TextBlock Text="Show on" VerticalAlignment="Center" />
+                                <ComboBox x:Name="DisplayBox" DockPanel.Dock="Right" Width="230" SelectionChanged="DisplayChanged">
+                                    <ComboBoxItem Content="Primary display" Tag="Primary" />
+                                    <ComboBoxItem Content="Display with the pointer" Tag="Pointer" />
+                                </ComboBox>
+                            </DockPanel>
+                            <CheckBox Content="Open when the pointer reaches the island" IsChecked="{Binding Settings.OpenOnHover}" />
+                            <DockPanel Style="{StaticResource Row}">
+                                <TextBlock Text="Hover delay" VerticalAlignment="Center" />
+                                <TextBlock DockPanel.Dock="Right" Width="44" TextAlignment="Right" VerticalAlignment="Center"
+                                           Text="{Binding Settings.HoverDelay, StringFormat={}{0:0.00}s}" />
+                                <Slider DockPanel.Dock="Right" Width="180" Minimum="0" Maximum="1" SmallChange="0.05" TickFrequency="0.05"
+                                        IsSnapToTickEnabled="True" Value="{Binding Settings.HoverDelay}" />
+                            </DockPanel>
+                            <CheckBox Content="Stay above full-screen apps" IsChecked="{Binding Settings.IslandAboveFullScreen}" />
+                            <TextBlock Style="{StaticResource Hint}" Text="When off, the island steps aside while a full-screen app or game is in front." />
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox Header="While closed">
+                        <StackPanel>
+                            <CheckBox Content="Show live activities (music, live scores, events, charging)" IsChecked="{Binding Settings.ShowLiveActivities}" />
+                            <CheckBox Content="Show battery" IsChecked="{Binding Settings.ShowBattery}" />
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox Header="Updates">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Updater.Status}" TextWrapping="Wrap" />
+                            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                <Button Content="Check for Updates" Padding="10,3" Click="CheckForUpdates" IsEnabled="{Binding Updater.IsWorking, Converter={StaticResource InvertBool}}" />
+                                <Button Content="Update Now" Padding="10,3" Margin="8,0,0,0" Click="InstallUpdate"
+                                        Visibility="{Binding Updater.Available, Converter={StaticResource VisibleIf}}" />
+                            </StackPanel>
+                            <CheckBox Content="Install updates automatically" IsChecked="{Binding Settings.AutoUpdate}" />
+                            <TextBlock Style="{StaticResource Hint}" Text="NotchIsland checks the downloads page every few hours. With automatic updates on, it installs new versions and restarts while the island is closed." />
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox Header="About">
+                        <StackPanel>
+                            <TextBlock x:Name="VersionText" />
+                            <Button Content="Show the Tour Again" HorizontalAlignment="Left" Padding="10,3" Margin="0,6,0,2" Click="ShowTour" />
+                            <TextBlock Style="{StaticResource Hint}" Text="Free to use. Modifying or redistributing it isn't allowed (see the license). Settings, notes and events are saved in %APPDATA%\NotchIsland." />
+                            <Button Content="Quit NotchIsland" HorizontalAlignment="Left" Padding="10,3" Click="Quit" />
+                        </StackPanel>
+                    </GroupBox>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+
+        <!-- Layout -->
+        <TabItem Header="Layout">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="14">
+                    <GroupBox Header="Island size">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Content="Compact" Margin="0,0,16,0" IsChecked="{Binding Settings.IslandSize, Converter={StaticResource EnumEquals}, ConverterParameter=Compact}" />
+                            <RadioButton Content="Regular" Margin="0,0,16,0" IsChecked="{Binding Settings.IslandSize, Converter={StaticResource EnumEquals}, ConverterParameter=Regular}" />
+                            <RadioButton Content="Large" IsChecked="{Binding Settings.IslandSize, Converter={StaticResource EnumEquals}, ConverterParameter=Large}" />
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox Header="Look">
+                        <StackPanel>
+                            <CheckBox Content="Glossy island" IsChecked="{Binding Settings.GlossyIsland}" />
+                            <DockPanel Style="{StaticResource Row}">
+                                <TextBlock Text="Theme" VerticalAlignment="Center" />
+                                <ComboBox x:Name="ThemeBox" DockPanel.Dock="Right" Width="230" SelectionChanged="IslandThemeChanged" />
+                            </DockPanel>
+                            <TextBlock Style="{StaticResource Hint}" Text="Album color tints the island with the colors of the song that's playing." />
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox Header="Widgets">
+                        <StackPanel>
+                            <ItemsControl x:Name="WidgetList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,2">
+                                            <Button DockPanel.Dock="Right" Content="▼" Width="26" Margin="4,0,0,0" Click="WidgetDown" Tag="{Binding Kind}" IsEnabled="{Binding CanMoveDown}" />
+                                            <Button DockPanel.Dock="Right" Content="▲" Width="26" Click="WidgetUp" Tag="{Binding Kind}" IsEnabled="{Binding CanMoveUp}" />
+                                            <CheckBox DockPanel.Dock="Right" Content="🔒 Lock" Margin="0,4,10,4" IsChecked="{Binding Locked, Mode=OneWay}"
+                                                      Click="WidgetLockToggled" Tag="{Binding Kind}" ToolTip="Ask for Windows Hello before showing this widget" />
+                                            <CheckBox Content="{Binding Title}" IsChecked="{Binding Visible, Mode=OneWay}" Click="WidgetToggled" Tag="{Binding Kind}" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Style="{StaticResource Hint}" Text="The first visible widget opens by default. You can also press the customize button in the island to change this without opening Settings. Locked widgets ask for Windows Hello (face, fingerprint or PIN) each time the island opens, and never show on the closed island." />
+                        </StackPanel>
+                    </GroupBox>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+
+        <!-- Weather -->
+        <TabItem Header="Weather">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="14">
+                    <GroupBox Header="Units and location">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,4">
+                                <RadioButton Content="Celsius (°C)" Margin="0,0,16,0" IsChecked="{Binding Settings.TemperatureUnit, Converter={StaticResource EnumEquals}, ConverterParameter=Celsius}" />
+                                <RadioButton Content="Fahrenheit (°F)" IsChecked="{Binding Settings.TemperatureUnit, Converter={StaticResource EnumEquals}, ConverterParameter=Fahrenheit}" />
+                            </StackPanel>
+                            <CheckBox Content="Use my current location" IsChecked="{Binding Settings.UseCurrentLocation}" />
+                            <TextBlock Style="{StaticResource Hint}" Text="Needs Location turned on in Windows Settings › Privacy &amp; security › Location, with access for desktop apps." />
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox Header="City">
+                        <StackPanel>
+                            <TextBlock x:Name="CityText" Margin="0,0,0,6" />
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="Search" Padding="10,2" Margin="6,0,0,0" Click="SearchCity" IsDefault="False" />
+                                <TextBox x:Name="CityQuery" KeyDown="CityQueryKeyDown" />
+                            </DockPanel>
+                            <ListBox x:Name="CityResults" MaxHeight="160" Margin="0,6,0,0" DisplayMemberPath="Label" SelectionChanged="CityPicked" Visibility="Collapsed" />
+                            <TextBlock Style="{StaticResource Hint}" Text="Used when current location is off or unavailable." />
+                        </StackPanel>
+                    </GroupBox>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+
+        <!-- Sports -->
+        <TabItem Header="Sports">
+            <DockPanel Margin="14">
+                <GroupBox Header="Your team" DockPanel.Dock="Top">
+                    <StackPanel>
+                        <DockPanel>
+                            <Image x:Name="TeamLogo" Width="28" Height="28" Margin="0,0,8,0" />
+                            <Button DockPanel.Dock="Right" Content="Remove" Padding="10,2" Click="RemoveTeam" x:Name="RemoveTeamButton" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="TeamName" FontWeight="SemiBold" />
+                                <TextBlock x:Name="TeamLeague" Style="{StaticResource Hint}" Margin="0" />
+                            </StackPanel>
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,4"
+                                   Text="Follows every game of your team: league, cups and European competitions. Scores come from ESPN." />
+                        <TextBox x:Name="TeamQuery" TextChanged="TeamQueryChanged" />
+                        <TextBlock x:Name="TeamsStatus" Style="{StaticResource Hint}" />
+                    </StackPanel>
+                </GroupBox>
+                <ListBox x:Name="TeamResults" SelectionChanged="TeamPicked">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Margin="0,2">
+                                <Image Source="{Binding Logo}" Width="22" Height="22" Margin="0,0,8,0" />
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Team.Name}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Team.LeagueTitle}" FontSize="11" Foreground="#666" />
+                                </StackPanel>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </TabItem>
+
+        <!-- Lyrics -->
+        <TabItem Header="Lyrics">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="14">
+                    <GroupBox Header="Lyrics">
+                        <StackPanel>
+                            <CheckBox Content="Show synced lyrics" IsChecked="{Binding Settings.LyricsEnabled}" />
+                            <CheckBox Content="Show the sung line under the closed island" IsChecked="{Binding Settings.LyricsUnderIsland}" />
+                            <DockPanel Style="{StaticResource Row}">
+                                <TextBlock Text="Timing" VerticalAlignment="Center" />
+                                <Button DockPanel.Dock="Right" Content="Reset" Padding="8,1" Margin="6,0,0,0" Click="ResetOffset" />
+                                <TextBlock DockPanel.Dock="Right" Width="52" TextAlignment="Right" VerticalAlignment="Center"
+                                           Text="{Binding Settings.LyricsOffset, StringFormat={}{0:+0.00;-0.00;0.00}s}" />
+                                <Slider DockPanel.Dock="Right" Width="200" Minimum="-2" Maximum="2" TickFrequency="0.1" IsSnapToTickEnabled="True"
+                                        Value="{Binding Settings.LyricsOffset}" />
+                            </DockPanel>
+                            <TextBlock Style="{StaticResource Hint}" Text="Move lyrics earlier (+) or later (−) if they run behind or ahead of the song." />
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox Header="On the desktop">
+                        <StackPanel>
+                            <RadioButton Content="Off" Margin="0,3" IsChecked="{Binding Settings.DesktopLyricsStyle, Converter={StaticResource EnumEquals}, ConverterParameter=Off}" />
+                            <RadioButton Content="Cover and lyrics" Margin="0,3" IsChecked="{Binding Settings.DesktopLyricsStyle, Converter={StaticResource EnumEquals}, ConverterParameter=CoverAndLyrics}" />
+                            <RadioButton Content="Big lyrics" Margin="0,3" IsChecked="{Binding Settings.DesktopLyricsStyle, Converter={StaticResource EnumEquals}, ConverterParameter=BigLyrics}" />
+                            <RadioButton Content="Bottom line" Margin="0,3" IsChecked="{Binding Settings.DesktopLyricsStyle, Converter={StaticResource EnumEquals}, ConverterParameter=BottomLine}" />
+                            <RadioButton Content="Stars" Margin="0,3" IsChecked="{Binding Settings.DesktopLyricsStyle, Converter={StaticResource EnumEquals}, ConverterParameter=Stars}" />
+                            <CheckBox Content="Tint with the album's color" IsChecked="{Binding Settings.DesktopLyricsTint}" Margin="0,8,0,4" />
+                            <StackPanel Orientation="Horizontal" Margin="0,4">
+                                <TextBlock Text="Text size" Margin="0,0,12,0" />
+                                <RadioButton Content="Small" Margin="0,0,12,0" IsChecked="{Binding Settings.DesktopLyricsSize, Converter={StaticResource EnumEquals}, ConverterParameter=Small}" />
+                                <RadioButton Content="Medium" Margin="0,0,12,0" IsChecked="{Binding Settings.DesktopLyricsSize, Converter={StaticResource EnumEquals}, ConverterParameter=Medium}" />
+                                <RadioButton Content="Large" IsChecked="{Binding Settings.DesktopLyricsSize, Converter={StaticResource EnumEquals}, ConverterParameter=Large}" />
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource Hint}" Text="Desktop lyrics sit behind your windows, on the wallpaper. Lyrics come from LRCLIB.net, a free community database." />
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox Header="Edge glow">
+                        <StackPanel>
+                            <CheckBox Content="Glow around the screen edge while music plays" IsChecked="{Binding Settings.EdgeGlowEnabled}" />
+                            <CheckBox Content="Pulse with the sound" IsChecked="{Binding Settings.EdgeGlowReactsToAudio}" IsEnabled="{Binding Settings.EdgeGlowEnabled}" />
+                            <TextBlock Style="{StaticResource Hint}" Text="The glow takes the album's color. Without “Pulse with the sound” it flashes as each lyric line starts. With it, NotchIsland measures how loud your PC's sound is; it never records or saves audio." />
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox Header="Lock screen">
+                        <TextBlock Style="{StaticResource Hint}" Text="Windows doesn't let apps draw on the lock screen, so the Mac app's lock-screen player isn't available here. Windows shows its own media controls on the lock screen while music plays." />
+                    </GroupBox>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+
+        <!-- Calendar -->
+        <TabItem Header="Calendar">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="14">
+                    <GroupBox Header="Calendars">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap">
+                                Paste a calendar's iCal (.ics) link to show its events. Outlook: Settings › Calendar › Shared calendars › Publish a calendar (ICS).
+                                Google: calendar settings › “Secret address in iCal format”. iCloud: share the calendar as a public calendar.
+                            </TextBlock>
+                            <ListBox x:Name="FeedList" MaxHeight="140" Margin="0,4" />
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="Remove" Padding="10,2" Margin="6,0,0,0" Click="RemoveFeed" />
+                                <Button DockPanel.Dock="Right" Content="Add" Padding="10,2" Margin="6,0,0,0" Click="AddFeed" />
+                                <TextBox x:Name="FeedUrl" />
+                            </DockPanel>
+                            <TextBlock x:Name="FeedStatus" Style="{StaticResource Hint}" />
+                            <TextBlock Style="{StaticResource Hint}" Text="Events you add in the island are saved on this PC only." />
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox Header="Heads-up">
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock Text="Show the next event on the island" VerticalAlignment="Center" />
+                            <ComboBox x:Name="HeadsUpBox" DockPanel.Dock="Right" Width="160" SelectionChanged="HeadsUpChanged" />
+                        </DockPanel>
+                    </GroupBox>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+
+        <!-- Drop Zone -->
+        <TabItem Header="Drop Zone">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="14">
+                    <GroupBox Header="Copying">
+                        <CheckBox Content="Remove files from the drop zone after copying" IsChecked="{Binding Settings.RemoveAfterCopy}" />
+                    </GroupBox>
+                    <GroupBox Header="Found on this PC">
+                        <ItemsControl x:Name="DetectedFolders">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,2">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Width="120" />
+                                        <TextBlock Text="{Binding Path}" Foreground="#666" TextTrimming="CharacterEllipsis" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </GroupBox>
+                    <GroupBox Header="Your folders">
+                        <StackPanel>
+                            <ListBox x:Name="CustomFolders" MaxHeight="140" />
+                            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                <Button Content="Add Folder…" Padding="10,2" Click="AddFolder" />
+                                <Button Content="Remove" Padding="10,2" Margin="6,0,0,0" Click="RemoveFolder" />
+                            </StackPanel>
+                        </StackPanel>
+                    </GroupBox>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+
+        <!-- Tools -->
+        <TabItem Header="Tools">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="14">
+                    <GroupBox Header="Timer and focus">
+                        <StackPanel>
+                            <DockPanel Style="{StaticResource Row}">
+                                <TextBlock Text="Focus session" VerticalAlignment="Center" />
+                                <TextBlock DockPanel.Dock="Right" Width="54" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding Settings.FocusMinutes, StringFormat={}{0} min}" />
+                                <Slider DockPanel.Dock="Right" Width="180" Minimum="5" Maximum="90" SmallChange="5" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding Settings.FocusMinutes}" />
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource Row}">
+                                <TextBlock Text="Break" VerticalAlignment="Center" />
+                                <TextBlock DockPanel.Dock="Right" Width="54" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding Settings.BreakMinutes, StringFormat={}{0} min}" />
+                                <Slider DockPanel.Dock="Right" Width="180" Minimum="1" Maximum="30" SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Settings.BreakMinutes}" />
+                            </DockPanel>
+                            <TextBlock Style="{StaticResource Hint}" Text="While a timer runs, the closed island shows the time left. When it ends you hear a sound and get a notification." />
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox Header="Sports">
+                        <CheckBox Content="Flash goals, kick-off and final scores of your team on the island" IsChecked="{Binding Settings.ScoreAlerts}" />
+                    </GroupBox>
+                    <GroupBox Header="Volume and brightness">
+                        <StackPanel>
+                            <CheckBox Content="Show volume and brightness changes on the island" IsChecked="{Binding Settings.VolumeHud}" />
+                            <TextBlock Style="{StaticResource Hint}" Text="Brightness works on laptop screens; external monitors don't report it to Windows." />
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox Header="Clipboard">
+                        <StackPanel>
+                            <CheckBox Content="Keep a history of what I copy (Clipboard widget)" IsChecked="{Binding Settings.ClipboardHistory}" />
+                            <TextBlock Style="{StaticResource Hint}" Text="The last 25 copies stay in memory only: nothing is written to disk, and the history is gone when NotchIsland quits. Passwords copied from password managers are skipped." />
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox Header="Dictation">
+                        <StackPanel>
+                            <CheckBox Content="Ctrl+Shift+Space starts and stops dictation in any app" IsChecked="{Binding Settings.DictationHotkey}" />
+                            <TextBlock Style="{StaticResource Hint}" Text="Uses Windows speech recognition on this PC. Turn on the Dictation widget in Layout first." />
+                        </StackPanel>
+                    </GroupBox>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+
+        <!-- Remote Access -->
+        <TabItem Header="Remote Access">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="14">
+                    <GroupBox Header="Use this PC from your phone">
+                        <StackPanel>
+                            <CheckBox Content="Turn on Remote Access" IsChecked="{Binding Settings.RemoteAccess}" />
+                            <TextBlock Text="{Binding Remote.Status}" Margin="0,4,0,0" />
+                            <TextBlock Style="{StaticResource Hint}" Text="Paired phones can see and control this PC, use it as a remote and move files in your home folder, from anywhere with internet. Everything is encrypted between this PC and your phone. While a phone is connected, the island shows “Remote”." />
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox Header="Pair a phone">
+                        <StackPanel>
+                            <Button Content="Pair a Phone…" HorizontalAlignment="Left" Padding="10,3" Click="PairPhone"
+                                    Visibility="{Binding Remote.PairingCode, Converter={StaticResource VisibleIf}, ConverterParameter=invert}" />
+                            <StackPanel Visibility="{Binding Remote.PairingCode, Converter={StaticResource VisibleIf}}">
+                                <TextBlock Text="Scan this with your iPhone or Android phone's camera, then open the link." />
+                                <Image Source="{Binding Remote.PairingCode}" Width="220" Height="220" HorizontalAlignment="Left" Margin="0,8" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                                <TextBlock Style="{StaticResource Hint}" Text="The code works once, for 10 minutes. Anyone who scans it can use this PC, so don't share it." />
+                                <Button Content="Cancel" HorizontalAlignment="Left" Padding="10,3" Click="CancelPairing" />
+                            </StackPanel>
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox Header="Paired phones">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Visibility="{Binding Remote.ConnectedPhone, Converter={StaticResource VisibleIf}}" Margin="0,0,0,8">
+                                <TextBlock Text="{Binding Remote.ConnectedPhone, StringFormat=Connected now: {0}}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                <Button Content="Disconnect" Padding="10,2" Margin="10,0,0,0" Click="DisconnectPhone" />
+                            </StackPanel>
+                            <ItemsControl ItemsSource="{Binding Remote.Phones}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,2">
+                                            <Button DockPanel.Dock="Right" Content="Remove" Padding="8,1" Click="RemovePhone" Tag="{Binding}" />
+                                            <TextBlock VerticalAlignment="Center">
+                                                <Run Text="{Binding Name, Mode=OneWay}" />
+                                                <Run Text="{Binding Paired, Mode=OneWay, StringFormat=' · paired {0:d}'}" Foreground="#666" />
+                                            </TextBlock>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Style="{StaticResource Hint}" Text="Remove a phone to stop it from connecting. Windows can't be controlled while it shows a secure screen, like a User Account Control prompt or the sign-in screen." />
+                        </StackPanel>
+                    </GroupBox>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+
+        <!-- Claude -->
+        <TabItem Header="Claude">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="14">
+                    <GroupBox Header="Anthropic API key">
+                        <StackPanel>
+                            <StackPanel x:Name="KeySaved" Orientation="Horizontal">
+                                <TextBlock Text="🔑 Anthropic API key saved for your Windows account" VerticalAlignment="Center" />
+                                <Button Content="Remove Key" Padding="8,1" Margin="10,0,0,0" Click="ForgetKey" />
+                            </StackPanel>
+                            <StackPanel x:Name="KeyEntry">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="Save" Padding="10,2" Margin="6,0,0,0" Click="SaveKey" />
+                                    <PasswordBox x:Name="ApiKeyBox" />
+                                </DockPanel>
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource Hint}" Text="Ask Claude, lyrics translation and wallpaper designs use your own key from console.anthropic.com, billed to your account. The key is encrypted for your Windows account and stays on this PC." />
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox Header="Translate lyrics">
+                        <StackPanel>
+                            <CheckBox Content="Show a translation under each lyric line" IsChecked="{Binding Settings.TranslateLyrics}" />
+                            <DockPanel Style="{StaticResource Row}">
+                                <TextBlock Text="Into" VerticalAlignment="Center" />
+                                <TextBox DockPanel.Dock="Right" Width="230" Text="{Binding Settings.TranslationLanguage, UpdateSourceTrigger=LostFocus}" />
+                            </DockPanel>
+                            <TextBlock Style="{StaticResource Hint}" Text="One request to Claude per song; translations are kept until NotchIsland quits." />
+                            <TextBlock Style="{StaticResource Hint}" Foreground="#C25700" Text="{Binding Lyrics.TranslationError}"
+                                       Visibility="{Binding Lyrics.TranslationError, Converter={StaticResource VisibleIf}}" />
+                        </StackPanel>
+                    </GroupBox>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+
+        <!-- Wallpaper -->
+        <TabItem Header="Wallpaper">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="14">
+                    <DockPanel Margin="0,0,0,8">
+                        <Button DockPanel.Dock="Right" Content="Add Your Own…" Padding="10,2" Click="ImportWallpapers" />
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="LightTheme" Content="Light" Margin="0,0,14,0" Checked="ThemeChanged" />
+                            <RadioButton x:Name="DarkTheme" Content="Dark" Checked="ThemeChanged" />
+                        </StackPanel>
+                    </DockPanel>
+                    <CheckBox Content="Also use it as the lock screen picture" IsChecked="{Binding Settings.WallpaperAlsoLockScreen}" />
+                    <TextBlock x:Name="WallpaperMessage" Style="{StaticResource Hint}" />
+                    <ItemsControl x:Name="WallpaperSections">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,6,0,0">
+                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,6" />
+                                    <ItemsControl ItemsSource="{Binding Items}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Width="150" Margin="0,0,10,10" Cursor="Hand" ToolTip="{Binding Help}" MouseLeftButtonUp="WallpaperClicked" Tag="{Binding Item}" Background="Transparent">
+                                                    <StackPanel.ContextMenu>
+                                                        <ContextMenu>
+                                                            <MenuItem Header="Set as Wallpaper" Click="ApplyWallpaperMenu" />
+                                                            <MenuItem Header="About the Original" Click="AboutWallpaper" IsEnabled="{Binding HasSource}" />
+                                                            <MenuItem Header="Remove from Library" Click="RemoveWallpaper" IsEnabled="{Binding Item.Custom}" />
+                                                        </ContextMenu>
+                                                    </StackPanel.ContextMenu>
+                                                    <Border CornerRadius="8" Height="92" BorderBrush="{Binding Border}" BorderThickness="{Binding BorderWidth}" ClipToBounds="True">
+                                                        <Image Source="{Binding Thumb}" Stretch="UniformToFill" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Item.Name}" FontSize="12" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <GroupBox Header="✨ Design one with Claude" Margin="0,10,0,10">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Hint}" Text="Describe a wallpaper and Claude designs it: the style, colors and mood. NotchIsland paints it at your screen's full resolution and adds it to your library." />
+                            <DockPanel>
+                                <Button x:Name="DesignButton" DockPanel.Dock="Right" Content="Design" Padding="12,2" Margin="6,0,0,0" Click="Design" />
+                                <TextBox x:Name="DesignPrompt" KeyDown="DesignPromptKeyDown" />
+                            </DockPanel>
+                            <TextBlock Style="{StaticResource Hint}" Text="Uses the Anthropic API key from the Claude tab. Each design is one request to Claude, billed to your account." />
+                        </StackPanel>
+                    </GroupBox>
+                    <TextBlock Style="{StaticResource Hint}" Text="Wall art: public-domain works from the Art Institute of Chicago (CC0). Places: NASA photographs (public domain). Graphic designs: originals made for NotchIsland." />
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+    </TabControl>
+</Window>

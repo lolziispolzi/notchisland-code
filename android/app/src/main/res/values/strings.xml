@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">NotchIsland</string>
+    <string name="accessibility_description">Draws the NotchIsland island around your camera, above the status bar and on the lock screen, and notices when you are on the home screen for floating lyrics. NotchIsland does not read what is on your screen or what you type.</string>
+</resources>

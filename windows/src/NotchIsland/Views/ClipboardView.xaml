@@ -1,0 +1,40 @@
+<UserControl x:Class="NotchIsland.Views.ClipboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:core="clr-namespace:NotchIsland.Core;assembly=NotchIsland.Core">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <DockPanel Margin="0,0,0,4">
+            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="{x:Static core:Glyphs.Delete}" ToolTip="Clear history" Height="22" Click="ClearClicked" />
+            <TextBlock Text="RECENTLY COPIED · CLICK TO COPY AGAIN" Style="{StaticResource SectionLabel}" VerticalAlignment="Center" />
+        </DockPanel>
+        <ScrollViewer Grid.Row="1" Style="{StaticResource SlimScrollViewer}" VerticalScrollBarVisibility="Hidden">
+            <ItemsControl x:Name="Items">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Style="{StaticResource PlainButton}" HorizontalContentAlignment="Stretch" Padding="8,4" Margin="0,0,0,2"
+                                Click="EntryClicked" Tag="{Binding Entry}" HorizontalAlignment="Stretch">
+                            <Button.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Remove" Click="RemoveEntry" />
+                                </ContextMenu>
+                            </Button.ContextMenu>
+                            <DockPanel Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ItemsControl}}" LastChildFill="True">
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding Age}" Style="{StaticResource Caption}" Margin="8,0,16,0" />
+                                <Image DockPanel.Dock="Left" Source="{Binding Thumbnail}" Height="28" Margin="0,0,8,0"
+                                       Visibility="{Binding Thumbnail, Converter={StaticResource VisibleIf}}" />
+                                <TextBlock Text="{Binding Entry.Preview}" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+        <TextBlock x:Name="Empty" Grid.Row="1" Style="{StaticResource Caption}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   TextAlignment="Center" TextWrapping="Wrap"
+                   Text="Copy something and it shows up here. History stays in memory only and is never saved. Passwords from password managers are skipped." />
+    </Grid>
+</UserControl>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="NotchIsland">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="stylesheet" href="/style.css">
+  <title>NotchIsland Remote</title>
+</head>
+<body>
+  <!-- Paired laptops -->
+  <section id="home" class="page">
+    <header class="bar"><h1>NotchIsland Remote</h1></header>
+    <div class="content">
+      <div id="laptops"></div>
+      <div id="empty" class="empty">
+        <img src="/icon-192.png" width="72" height="72" alt="">
+        <h2>Pair a laptop</h2>
+        <p>On your Mac or Windows laptop, open NotchIsland's Settings › Remote Access, turn it on and click <b>Pair a Phone</b>. Then scan the QR code with this phone's camera.</p>
+      </div>
+      <p id="install-hint" class="hint"></p>
+    </div>
+  </section>
+
+  <!-- Connected -->
+  <section id="session" class="page hidden">
+    <header class="bar">
+      <button id="back" class="icon" aria-label="Disconnect">‹</button>
+      <h1 id="laptop-name">Laptop</h1>
+      <span id="state" class="state">Connecting…</span>
+    </header>
+
+    <div id="tab-screen" class="tab">
+      <div id="viewport">
+        <img id="screen" alt="Laptop screen">
+        <div id="screen-message" class="overlay-message">Starting the screen…</div>
+      </div>
+      <div class="toolbar">
+        <button id="mode" data-mode="control">Control</button>
+        <button id="zoom-out" aria-label="Zoom out">−</button>
+        <button id="zoom-in" aria-label="Zoom in">+</button>
+        <button id="right-click">Right-click</button>
+        <button id="show-keyboard">Keyboard</button>
+      </div>
+    </div>
+
+    <div id="tab-remote" class="tab hidden">
+      <div id="trackpad"><span>Trackpad</span><small>Drag to move · tap to click · two fingers to scroll · two-finger tap to right-click</small></div>
+      <div class="grid">
+        <button data-media="previous">⏮</button>
+        <button data-media="playpause">⏯</button>
+        <button data-media="next">⏭</button>
+        <button data-media="volumedown">🔉</button>
+        <button data-media="mute">🔇</button>
+        <button data-media="volumeup">🔊</button>
+        <button data-system="brightnessdown">🔅</button>
+        <button data-slide="previous">◀ Slide</button>
+        <button data-system="brightnessup">🔆</button>
+        <button data-slide="next" class="wide">Next slide ▶</button>
+        <button id="show-keyboard-2">Keyboard</button>
+        <button data-system="lock" class="danger">Lock</button>
+        <button data-system="sleep" class="danger">Sleep</button>
+      </div>
+    </div>
+
+    <div id="tab-files" class="tab hidden">
+      <div class="files-bar">
+        <button id="files-up" class="icon" aria-label="Up">‹</button>
+        <span id="files-path">Home</span>
+        <label class="upload">Upload<input id="upload" type="file" multiple></label>
+      </div>
+      <ul id="files"></ul>
+      <div id="transfer" class="transfer hidden"></div>
+    </div>
+
+    <!-- Keyboard: a hidden field that takes typing, and keys a phone keyboard lacks. -->
+    <div id="keyboard" class="keyboard hidden">
+      <div class="keys">
+        <button data-key="escape">esc</button>
+        <button data-key="tab">tab</button>
+        <button data-mod="ctrl">ctrl</button>
+        <button data-mod="alt">alt</button>
+        <button data-mod="cmd">⌘/win</button>
+        <button data-key="left">←</button>
+        <button data-key="up">↑</button>
+        <button data-key="down">↓</button>
+        <button data-key="right">→</button>
+        <button data-key="delete">del</button>
+        <button id="hide-keyboard">Done</button>
+      </div>
+      <input id="typing" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type on the laptop">
+    </div>
+
+    <nav class="tabs">
+      <button data-tab="screen" class="active">Screen</button>
+      <button data-tab="remote">Remote</button>
+      <button data-tab="files">Files</button>
+    </nav>
+  </section>
+
+  <div id="toast" class="toast hidden"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

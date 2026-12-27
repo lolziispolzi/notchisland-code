@@ -1,0 +1,302 @@
+[
+  {
+    "id": "great-wave",
+    "name": "The Great Wave",
+    "theme": "light",
+    "category": "art",
+    "file": "light/great-wave.jpg",
+    "thumb": "thumbs/great-wave.jpg",
+    "credit": "Katsushika Hokusai, Under the Wave off Kanagawa (Kanagawa oki nami ura), also known as The Great Wave, from the series \"Thirty-Six Views of Mount Fuji (Fugaku sanj\u016brokkei)\" (1830/33). Art Institute of Chicago, CC0.",
+    "source": "https://www.artic.edu/artworks/24645"
+  },
+  {
+    "id": "red-fuji",
+    "name": "Red Fuji",
+    "theme": "light",
+    "category": "art",
+    "file": "light/red-fuji.jpg",
+    "thumb": "thumbs/red-fuji.jpg",
+    "credit": "Katsushika Hokusai, A Mild Breeze on a Fine Day (Gaifu kaisei), from the series \"Thirty-six Views of Mount Fuji (Fugaku sanjurokkei)\" (c. 1830/33). Art Institute of Chicago, CC0.",
+    "source": "https://www.artic.edu/artworks/87005"
+  },
+  {
+    "id": "poppy-field",
+    "name": "Poppy Field",
+    "theme": "light",
+    "category": "art",
+    "file": "light/poppy-field.jpg",
+    "thumb": "thumbs/poppy-field.jpg",
+    "credit": "Claude Monet, Poppy Field (Giverny) (1890\u201391). Art Institute of Chicago, CC0.",
+    "source": "https://www.artic.edu/artworks/4783"
+  },
+  {
+    "id": "wheat-stacks-snow",
+    "name": "Wheat Stacks, Snow",
+    "theme": "light",
+    "category": "art",
+    "file": "light/wheat-stacks-snow.jpg",
+    "thumb": "thumbs/wheat-stacks-snow.jpg",
+    "credit": "Claude Monet, Stacks of Wheat (Sunset, Snow Effect) (1890\u201391). Art Institute of Chicago, CC0.",
+    "source": "https://www.artic.edu/artworks/81545"
+  },
+  {
+    "id": "waterloo-bridge",
+    "name": "Waterloo Bridge",
+    "theme": "light",
+    "category": "art",
+    "file": "light/waterloo-bridge.jpg",
+    "thumb": "thumbs/waterloo-bridge.jpg",
+    "credit": "Claude Monet, Waterloo Bridge, Sunlight Effect (1903). Art Institute of Chicago, CC0.",
+    "source": "https://www.artic.edu/artworks/20701"
+  },
+  {
+    "id": "crane-over-wave",
+    "name": "Crane over the Wave",
+    "theme": "light",
+    "category": "art",
+    "file": "light/crane-over-wave.jpg",
+    "thumb": "thumbs/crane-over-wave.jpg",
+    "credit": "Utagawa Hiroshige, Crane flying over wave (n.d.). Art Institute of Chicago, CC0.",
+    "source": "https://www.artic.edu/artworks/47667"
+  },
+  {
+    "id": "sainte-adresse",
+    "name": "Beach at Sainte-Adresse",
+    "theme": "light",
+    "category": "art",
+    "file": "light/sainte-adresse.jpg",
+    "thumb": "thumbs/sainte-adresse.jpg",
+    "credit": "Claude Monet, The Beach at Sainte-Adresse (1867). Art Institute of Chicago, CC0.",
+    "source": "https://www.artic.edu/artworks/14598"
+  },
+  {
+    "id": "nocturne",
+    "name": "Nocturne in Blue and Gold",
+    "theme": "dark",
+    "category": "art",
+    "file": "dark/nocturne.jpg",
+    "thumb": "thumbs/nocturne.jpg",
+    "credit": "James McNeill Whistler, Nocturne: Blue and Gold\u2014Southampton Water (1872). Art Institute of Chicago, CC0.",
+    "source": "https://www.artic.edu/artworks/56905"
+  },
+  {
+    "id": "vesuvius",
+    "name": "Eruption of Vesuvius",
+    "theme": "dark",
+    "category": "art",
+    "file": "dark/vesuvius.jpg",
+    "thumb": "thumbs/vesuvius.jpg",
+    "credit": "Pierre-Jacques Volaire, The Eruption of Vesuvius (1771). Art Institute of Chicago, CC0.",
+    "source": "https://www.artic.edu/artworks/57996"
+  },
+  {
+    "id": "catskills-mist",
+    "name": "Mist Rising at Sunset",
+    "theme": "dark",
+    "category": "art",
+    "file": "dark/catskills-mist.jpg",
+    "thumb": "thumbs/catskills-mist.jpg",
+    "credit": "Sanford Robinson Gifford, Mist Rising at Sunset in the Catskills (c. 1861). Art Institute of Chicago, CC0.",
+    "source": "https://www.artic.edu/artworks/71971"
+  },
+  {
+    "id": "inness-sunset",
+    "name": "Landscape, Sunset",
+    "theme": "dark",
+    "category": "art",
+    "file": "dark/inness-sunset.jpg",
+    "thumb": "thumbs/inness-sunset.jpg",
+    "credit": "George Inness, Landscape, Sunset (1887\u201389). Art Institute of Chicago, CC0.",
+    "source": "https://www.artic.edu/artworks/64740"
+  },
+  {
+    "id": "water-lily-pond",
+    "name": "Water Lily Pond",
+    "theme": "dark",
+    "category": "art",
+    "file": "dark/water-lily-pond.jpg",
+    "thumb": "thumbs/water-lily-pond.jpg",
+    "credit": "Claude Monet, Water Lily Pond (1917\u201319). Art Institute of Chicago, CC0.",
+    "source": "https://www.artic.edu/artworks/97933"
+  },
+  {
+    "id": "sahara-dunes",
+    "name": "Sahara Dunes",
+    "theme": "light",
+    "category": "places",
+    "file": "light/sahara-dunes.jpg",
+    "thumb": "thumbs/sahara-dunes.jpg",
+    "credit": "NASA, Expedition 13 crew. Public domain.",
+    "source": "https://images.nasa.gov/details/iss013e65526"
+  },
+  {
+    "id": "bahamas-reefs",
+    "name": "Bahamas Reefs",
+    "theme": "light",
+    "category": "places",
+    "file": "light/bahamas-reefs.jpg",
+    "thumb": "thumbs/bahamas-reefs.jpg",
+    "credit": "NASA, Expedition 64 crew. Public domain.",
+    "source": "https://images.nasa.gov/details/iss064e002482"
+  },
+  {
+    "id": "iceland-cyclones",
+    "name": "Cyclones near Iceland",
+    "theme": "light",
+    "category": "places",
+    "file": "light/iceland-cyclones.jpg",
+    "thumb": "thumbs/iceland-cyclones.jpg",
+    "credit": "NASA Goddard. Public domain.",
+    "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e002167"
+  },
+  {
+    "id": "teal-channels",
+    "name": "Teal Channels",
+    "theme": "light",
+    "category": "places",
+    "file": "light/teal-channels.jpg",
+    "thumb": "thumbs/teal-channels.jpg",
+    "credit": "NASA, Expedition 69 crew. Public domain.",
+    "source": "https://images.nasa.gov/details/iss069e060925"
+  },
+  {
+    "id": "aurora-orbit",
+    "name": "Aurora from Orbit",
+    "theme": "dark",
+    "category": "places",
+    "file": "dark/aurora-orbit.jpg",
+    "thumb": "thumbs/aurora-orbit.jpg",
+    "credit": "NASA, Expedition 66 crew. Public domain.",
+    "source": "https://images.nasa.gov/details/iss066e146457"
+  },
+  {
+    "id": "orbital-sunrise",
+    "name": "Orbital Sunrise",
+    "theme": "dark",
+    "category": "places",
+    "file": "dark/orbital-sunrise.jpg",
+    "thumb": "thumbs/orbital-sunrise.jpg",
+    "credit": "NASA, Expedition 61 crew. Public domain.",
+    "source": "https://images.nasa.gov/details/iss061e123468"
+  },
+  {
+    "id": "city-lights",
+    "name": "City Lights",
+    "theme": "dark",
+    "category": "places",
+    "file": "dark/city-lights.jpg",
+    "thumb": "thumbs/city-lights.jpg",
+    "credit": "NASA, Expedition 35 crew. Public domain.",
+    "source": "https://images.nasa.gov/details/iss035e017286"
+  },
+  {
+    "id": "mystic-mountain",
+    "name": "Mystic Mountain",
+    "theme": "dark",
+    "category": "places",
+    "file": "dark/mystic-mountain.jpg",
+    "thumb": "thumbs/mystic-mountain.jpg",
+    "credit": "NASA, ESA and the Hubble 20th Anniversary Team (STScI). Public domain.",
+    "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e002076"
+  },
+  {
+    "id": "bauhaus",
+    "name": "Bauhaus",
+    "theme": "light",
+    "category": "graphic",
+    "file": "light/bauhaus.jpg",
+    "thumb": "thumbs/bauhaus.jpg",
+    "credit": "Original design for NotchIsland. MIT License.",
+    "source": null
+  },
+  {
+    "id": "paper-cutouts",
+    "name": "Paper Cut-outs",
+    "theme": "light",
+    "category": "graphic",
+    "file": "light/paper-cutouts.jpg",
+    "thumb": "thumbs/paper-cutouts.jpg",
+    "credit": "Original design for NotchIsland. MIT License.",
+    "source": null
+  },
+  {
+    "id": "desert-sun",
+    "name": "Desert Sun",
+    "theme": "light",
+    "category": "graphic",
+    "file": "light/desert-sun.jpg",
+    "thumb": "thumbs/desert-sun.jpg",
+    "credit": "Original design for NotchIsland. MIT License.",
+    "source": null
+  },
+  {
+    "id": "seventies",
+    "name": "Seventies",
+    "theme": "light",
+    "category": "graphic",
+    "file": "light/seventies.jpg",
+    "thumb": "thumbs/seventies.jpg",
+    "credit": "Original design for NotchIsland. MIT License.",
+    "source": null
+  },
+  {
+    "id": "night-mountains",
+    "name": "Night Mountains",
+    "theme": "dark",
+    "category": "graphic",
+    "file": "dark/night-mountains.jpg",
+    "thumb": "thumbs/night-mountains.jpg",
+    "credit": "Original design for NotchIsland. MIT License.",
+    "source": null
+  },
+  {
+    "id": "synth-sunset",
+    "name": "Synth Sunset",
+    "theme": "dark",
+    "category": "graphic",
+    "file": "dark/synth-sunset.jpg",
+    "thumb": "thumbs/synth-sunset.jpg",
+    "credit": "Original design for NotchIsland. MIT License.",
+    "source": null
+  },
+  {
+    "id": "bauhaus-night",
+    "name": "Bauhaus Night",
+    "theme": "dark",
+    "category": "graphic",
+    "file": "dark/bauhaus-night.jpg",
+    "thumb": "thumbs/bauhaus-night.jpg",
+    "credit": "Original design for NotchIsland. MIT License.",
+    "source": null
+  },
+  {
+    "id": "swiss-rings",
+    "name": "Swiss Rings",
+    "theme": "dark",
+    "category": "graphic",
+    "file": "dark/swiss-rings.jpg",
+    "thumb": "thumbs/swiss-rings.jpg",
+    "credit": "Original design for NotchIsland. MIT License.",
+    "source": null
+  },
+  {
+    "id": "deco-fans",
+    "name": "Deco Fans",
+    "theme": "dark",
+    "category": "graphic",
+    "file": "dark/deco-fans.jpg",
+    "thumb": "thumbs/deco-fans.jpg",
+    "credit": "Original design for NotchIsland. MIT License.",
+    "source": null
+  },
+  {
+    "id": "midnight-sea",
+    "name": "Midnight Sea",
+    "theme": "dark",
+    "category": "graphic",
+    "file": "dark/midnight-sea.jpg",
+    "thumb": "thumbs/midnight-sea.jpg",
+    "credit": "Original design for NotchIsland. MIT License.",
+    "source": null
+  }
+]

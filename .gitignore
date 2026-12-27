@@ -1,0 +1,11 @@
+.build/
+.swiftpm/
+*.xcodeproj/
+DerivedData/
+.DS_Store
+build/
+__pycache__/
+*.jks
+*.keystore
+*.p12
+.env

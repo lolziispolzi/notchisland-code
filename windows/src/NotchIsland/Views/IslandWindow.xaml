@@ -1,0 +1,244 @@
+<Window x:Class="NotchIsland.Views.IslandWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="clr-namespace:NotchIsland.Views"
+        xmlns:core="clr-namespace:NotchIsland.Core;assembly=NotchIsland.Core"
+        Title="NotchIsland"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize" ShowActivated="False"
+        FontFamily="{StaticResource UiFont}" Foreground="White"
+        UseLayoutRounding="True" SnapsToDevicePixels="True" AllowDrop="True">
+    <Grid x:Name="Root">
+        <!-- Nearly invisible hit area around the idle pill, so it's easy to reach with the pointer.
+             Pixels with any alpha catch the mouse; fully transparent ones let clicks through. -->
+        <Border x:Name="HoverZone" HorizontalAlignment="Center" VerticalAlignment="Top"
+                Width="280" Height="26" Background="#01000000" AllowDrop="True" />
+
+        <Border x:Name="Island" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,6,0,0"
+                Width="150" Height="10" Background="{Binding IslandBackground}" CornerRadius="5"
+                ClipToBounds="True" AllowDrop="True">
+            <Border.Effect>
+                <DropShadowEffect x:Name="Shadow" BlurRadius="24" ShadowDepth="4" Direction="270" Opacity="0" Color="Black" />
+            </Border.Effect>
+            <Grid>
+                <!-- Glossy finish: a soft sheen under the header, a diagonal highlight, a bright lower rim
+                     and, while music plays, a faint reflection of the album's color. -->
+                <Grid x:Name="Gloss" IsHitTestVisible="False"
+                      Visibility="{Binding ShowsGloss, Converter={StaticResource VisibleIf}}">
+                    <Border CornerRadius="{Binding CornerRadius, ElementName=Island}">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#00FFFFFF" Offset="0" />
+                                <GradientStop Color="#00FFFFFF" Offset="0.16" />
+                                <GradientStop Color="#17FFFFFF" Offset="0.2" />
+                                <GradientStop Color="#05FFFFFF" Offset="0.55" />
+                                <GradientStop Color="#00FFFFFF" Offset="0.7" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    <Border CornerRadius="{Binding CornerRadius, ElementName=Island}">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#00FFFFFF" Offset="0.3" />
+                                <GradientStop Color="#0FFFFFFF" Offset="0.42" />
+                                <GradientStop Color="#00FFFFFF" Offset="0.54" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    <Border CornerRadius="{Binding CornerRadius, ElementName=Island}" Background="{Binding GlossTintBrush}" />
+                    <Border CornerRadius="{Binding CornerRadius, ElementName=Island}" BorderThickness="1.2">
+                        <Border.BorderBrush>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#00FFFFFF" Offset="0" />
+                                <GradientStop Color="#00FFFFFF" Offset="0.16" />
+                                <GradientStop Color="#14FFFFFF" Offset="0.5" />
+                                <GradientStop Color="#47FFFFFF" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.BorderBrush>
+                    </Border>
+                </Grid>
+
+                <!-- Closed: live activity on both sides, and the sung line below. -->
+                <Grid x:Name="ClosedContent" Visibility="{Binding IsOpen, Converter={StaticResource VisibleIf}, ConverterParameter=invert}"
+                      TextElement.FontSize="11.5" TextElement.FontWeight="SemiBold">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="32" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Now playing -->
+                    <Grid Margin="6,0,10,0" Visibility="{Binding ClosedActivity, Converter={StaticResource VisibleIfEquals}, ConverterParameter=NowPlaying}">
+                        <Border Width="22" Height="22" CornerRadius="6" HorizontalAlignment="Left" Background="#1AFFFFFF">
+                            <Border.Clip>
+                                <RectangleGeometry Rect="0,0,22,22" RadiusX="6" RadiusY="6" />
+                            </Border.Clip>
+                            <Image Source="{Binding Media.Artwork}" Stretch="UniformToFill" />
+                        </Border>
+                        <v:AudioBars HorizontalAlignment="Right" Width="18" Height="14" BarBrush="{Binding AccentBrush}" />
+                    </Grid>
+
+                    <!-- Charging -->
+                    <Grid Margin="14,0" Visibility="{Binding ClosedActivity, Converter={StaticResource VisibleIfEquals}, ConverterParameter=Charging}">
+                        <TextBlock Text="Charging" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Battery.Percent, StringFormat={}{0}%}" Foreground="#30D158" />
+                            <TextBlock Text="{x:Static core:Glyphs.Lightning}" FontFamily="{StaticResource IconFont}" FontSize="11"
+                                       Foreground="#30D158" Margin="3,1,0,0" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Live score -->
+                    <Grid Margin="14,0" Visibility="{Binding ClosedActivity, Converter={StaticResource VisibleIfEquals}, ConverterParameter=LiveScore}">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                            <Ellipse Width="5" Height="5" Fill="#FF453A" Margin="0,0,5,0" />
+                            <TextBlock Text="{Binding LiveScoreLeft}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding LiveScoreRight}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <!-- Event heads-up -->
+                    <Grid Margin="14,0" Visibility="{Binding ClosedActivity, Converter={StaticResource VisibleIfEquals}, ConverterParameter=UpcomingEvent}">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" MaxWidth="130">
+                            <Ellipse Width="5" Height="5" Fill="{Binding Calendar.HeadsUp.Color, Converter={StaticResource HexBrush}}" Margin="0,0,5,0" />
+                            <TextBlock Text="{Binding Calendar.HeadsUp.Title}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding HeadsUpCountdown}" Foreground="#FF9F0A" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <!-- Timer -->
+                    <Grid Margin="14,0" Visibility="{Binding ClosedActivity, Converter={StaticResource VisibleIfEquals}, ConverterParameter=Timer}">
+                        <TextBlock Text="{Binding TimerGlyph}" FontFamily="{StaticResource IconFont}" FontSize="13" Foreground="#FF9F0A"
+                                   HorizontalAlignment="Left" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding TimerClosedText}" Foreground="#FF9F0A" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                   Typography.NumeralAlignment="Tabular" MaxWidth="150" TextTrimming="CharacterEllipsis" />
+                    </Grid>
+
+                    <!-- Score alert -->
+                    <Grid Margin="14,0" Visibility="{Binding ClosedActivity, Converter={StaticResource VisibleIfEquals}, ConverterParameter=ScoreAlert}">
+                        <TextBlock Text="{x:Static core:Glyphs.Trophy}" FontFamily="{StaticResource IconFont}" FontSize="12" Foreground="#FFD60A"
+                                   HorizontalAlignment="Left" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding ScoreAlertText}" HorizontalAlignment="Right" VerticalAlignment="Center" MaxWidth="290" TextTrimming="CharacterEllipsis" />
+                    </Grid>
+
+                    <!-- Volume or brightness -->
+                    <Grid Margin="14,0" Visibility="{Binding ClosedActivity, Converter={StaticResource VisibleIfEquals}, ConverterParameter=Hud}">
+                        <TextBlock Text="{Binding HudGlyph}" FontFamily="{StaticResource IconFont}" FontSize="13" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                        <Grid Width="56" Height="5" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Border Background="#33FFFFFF" CornerRadius="2.5" />
+                            <Border Background="White" CornerRadius="2.5" HorizontalAlignment="Left"
+                                    Width="{Binding HudLevel, Converter={StaticResource Scale}, ConverterParameter=56}" />
+                        </Grid>
+                    </Grid>
+
+                    <!-- Dictation -->
+                    <Grid Margin="14,0" Visibility="{Binding ClosedActivity, Converter={StaticResource VisibleIfEquals}, ConverterParameter=Dictation}">
+                        <TextBlock Text="{x:Static core:Glyphs.Microphone}" FontFamily="{StaticResource IconFont}" FontSize="13" Foreground="#FF453A"
+                                   HorizontalAlignment="Left" VerticalAlignment="Center" />
+                        <TextBlock Text="Listening" Foreground="#FF453A" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <!-- A phone is using this PC -->
+                    <Grid Margin="14,0" Visibility="{Binding ClosedActivity, Converter={StaticResource VisibleIfEquals}, ConverterParameter=Remote}">
+                        <TextBlock Text="{x:Static core:Glyphs.Phone}" FontFamily="{StaticResource IconFont}" FontSize="13" Foreground="#0A84FF"
+                                   HorizontalAlignment="Left" VerticalAlignment="Center" ToolTip="{Binding Remote.ConnectedPhone}" />
+                        <TextBlock Text="Remote" Foreground="#0A84FF" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <TextBlock Grid.Row="1" Text="{Binding CurrentLyricText}" HorizontalAlignment="Center" VerticalAlignment="Top"
+                               Margin="16,0,16,6" FontSize="12" TextTrimming="CharacterEllipsis"
+                               Visibility="{Binding ShowsClosedLyrics, Converter={StaticResource VisibleIf}}" />
+                </Grid>
+
+                <!-- Open: header, the selected widget, and the customize bar. -->
+                <Grid x:Name="OpenContent" Margin="18,6,18,14"
+                      Visibility="{Binding IsOpen, Converter={StaticResource VisibleIf}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="32" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0"
+                                        Visibility="{Binding ShowsBattery, Converter={StaticResource VisibleIf}}">
+                                <TextBlock Text="{Binding Battery.Percent, StringFormat={}{0}%}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding BatteryGlyph}" FontFamily="{StaticResource IconFont}" FontSize="14"
+                                           Foreground="{Binding BatteryBrush}" Margin="4,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <ToggleButton Style="{StaticResource IconButton}" Content="{x:Static core:Glyphs.Customize}"
+                                          IsChecked="{Binding IsEditing}" ToolTip="Customize" />
+                            <Button Style="{StaticResource IconButton}" Content="{x:Static core:Glyphs.Settings}"
+                                    Command="{Binding ShowSettingsCommand}" ToolTip="Settings" />
+                        </StackPanel>
+                        <ListBox ItemsSource="{Binding VisibleWidgets}" SelectedItem="{Binding Tab}"
+                                 Background="Transparent" BorderThickness="0" Focusable="False" PreviewMouseWheel="TabsWheel" SelectionChanged="TabSelected"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Hidden" ScrollViewer.CanContentScroll="False"
+                                 VerticalAlignment="Center">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Focusable" Value="False" />
+                                    <Setter Property="Cursor" Value="Hand" />
+                                    <Setter Property="ToolTip" Value="{Binding Converter={StaticResource WidgetInfo}, ConverterParameter=title}" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <Border x:Name="Bg" Background="Transparent" CornerRadius="12" Width="36" Height="26" Margin="0,0,6,0">
+                                                    <TextBlock Text="{Binding Converter={StaticResource WidgetInfo}}" FontFamily="{StaticResource IconFont}"
+                                                               FontSize="14" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Bg" Property="Background" Value="#1AFFFFFF" />
+                                                    </Trigger>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="Bg" Property="Background" Value="#2EFFFFFF" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                        </ListBox>
+                    </DockPanel>
+
+                    <Grid Grid.Row="1" Margin="0,8,0,0" Visibility="{Binding TabIsLocked, Converter={StaticResource VisibleIf}, ConverterParameter=invert}">
+                        <v:MediaView Visibility="{Binding Tab, Converter={StaticResource VisibleIfEquals}, ConverterParameter=Media}" />
+                        <v:WeatherView Visibility="{Binding Tab, Converter={StaticResource VisibleIfEquals}, ConverterParameter=Weather}" />
+                        <v:CalendarView Visibility="{Binding Tab, Converter={StaticResource VisibleIfEquals}, ConverterParameter=Calendar}" />
+                        <v:SportsView Visibility="{Binding Tab, Converter={StaticResource VisibleIfEquals}, ConverterParameter=Sports}" />
+                        <v:DropView Visibility="{Binding Tab, Converter={StaticResource VisibleIfEquals}, ConverterParameter=Drop}" />
+                        <v:NotesView Visibility="{Binding Tab, Converter={StaticResource VisibleIfEquals}, ConverterParameter=Notes}" />
+                        <v:TimerView Visibility="{Binding Tab, Converter={StaticResource VisibleIfEquals}, ConverterParameter=Timer}" />
+                        <v:ShortcutsView Visibility="{Binding Tab, Converter={StaticResource VisibleIfEquals}, ConverterParameter=Shortcuts}" />
+                        <v:AskView Visibility="{Binding Tab, Converter={StaticResource VisibleIfEquals}, ConverterParameter=Ask}" />
+                        <v:MirrorView Visibility="{Binding Tab, Converter={StaticResource VisibleIfEquals}, ConverterParameter=Mirror}" />
+                        <v:ClipboardView Visibility="{Binding Tab, Converter={StaticResource VisibleIfEquals}, ConverterParameter=Clipboard}" />
+                        <v:SystemView Visibility="{Binding Tab, Converter={StaticResource VisibleIfEquals}, ConverterParameter=System}" />
+                        <v:DictationView Visibility="{Binding Tab, Converter={StaticResource VisibleIfEquals}, ConverterParameter=Dictation}" />
+                    </Grid>
+
+                    <!-- Locked widget: Windows Hello first. -->
+                    <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                Visibility="{Binding TabIsLocked, Converter={StaticResource VisibleIf}}">
+                        <TextBlock Text="{x:Static core:Glyphs.Lock}" FontFamily="{StaticResource IconFont}" FontSize="24" HorizontalAlignment="Center" />
+                        <TextBlock Text="{Binding Tab, Converter={StaticResource WidgetInfo}, ConverterParameter=title, StringFormat={}{0} is locked}"
+                                   FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                        <Button Style="{StaticResource PillButton}" Content="Unlock with Windows Hello" HorizontalAlignment="Center" Margin="0,8,0,0" Click="Unlock" />
+                        <TextBlock Text="{Binding UnlockError}" Foreground="#FF9F0A" FontSize="11" HorizontalAlignment="Center" Margin="0,6,0,0"
+                                   Visibility="{Binding UnlockError, Converter={StaticResource VisibleIf}}" TextWrapping="Wrap" MaxWidth="360" TextAlignment="Center" />
+                    </StackPanel>
+
+                    <v:CustomizeBar Grid.Row="2" Margin="0,10,0,0" Height="74"
+                                    Visibility="{Binding IsEditing, Converter={StaticResource VisibleIf}}" />
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

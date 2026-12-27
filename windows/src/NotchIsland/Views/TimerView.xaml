@@ -1,0 +1,43 @@
+<UserControl x:Class="NotchIsland.Views.TimerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:core="clr-namespace:NotchIsland.Core;assembly=NotchIsland.Core">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Mode -->
+        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+            <RadioButton x:Name="TimerMode" Style="{StaticResource ModeButton}" Content="Timer" Click="ModeClicked" Tag="Timer" />
+            <RadioButton x:Name="StopwatchMode" Style="{StaticResource ModeButton}" Content="Stopwatch" Click="ModeClicked" Tag="Stopwatch" />
+            <RadioButton x:Name="FocusMode" Style="{StaticResource ModeButton}" Content="Focus" Click="ModeClicked" Tag="Focus" />
+        </StackPanel>
+
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock x:Name="Phase" Style="{StaticResource SectionLabel}" HorizontalAlignment="Center" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Button x:Name="Minus" Style="{StaticResource IconButton}" Content="&#xE738;" ToolTip="One minute less" Click="MinusClicked" VerticalAlignment="Center" />
+                    <TextBlock x:Name="Time" FontFamily="{StaticResource DisplayFont}" FontSize="40" FontWeight="SemiBold" Margin="10,0"
+                               Typography.NumeralAlignment="Tabular" MinWidth="120" TextAlignment="Center" />
+                    <Button x:Name="Plus" Style="{StaticResource IconButton}" Content="{x:Static core:Glyphs.Add}" ToolTip="One minute more" Click="PlusClicked" VerticalAlignment="Center" />
+                </StackPanel>
+            </StackPanel>
+            <Grid Grid.Row="1" Height="4" Margin="20,0,20,10">
+                <Border Background="#26FFFFFF" CornerRadius="2" />
+                <Border x:Name="Progress" Background="#FF9F0A" CornerRadius="2" HorizontalAlignment="Left" Width="0" />
+            </Grid>
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button x:Name="StartButton" Style="{StaticResource PillButton}" MinWidth="80" Click="StartClicked" />
+                <Button Style="{StaticResource PillButton}" Content="Reset" Margin="8,0,0,0" Click="ResetClicked" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

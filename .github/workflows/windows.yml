@@ -1,0 +1,81 @@
+name: Windows
+run-name: NotchIsland - LPL Inc. (Windows)
+
+# Each app is checked once per change: on its pull
+# request, and only when its files changed.
+on:
+  pull_request:
+    paths: ["windows/**", "Packaging/Wallpapers/**", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows app
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Test
+        run: dotnet test tests/NotchIsland.Core.Tests -c Release
+
+      - name: Publish (x64, ARM64 and 32-bit)
+        shell: pwsh
+        run: |
+          foreach ($rid in "win-x64", "win-arm64", "win-x86") {
+            dotnet publish src/NotchIsland/NotchIsland.csproj -c Release -r $rid --self-contained true `
+              -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+              -p:EnableCompressionInSingleFile=true -p:DebugType=none -o "publish/$rid"
+            Compress-Archive -Path "publish/$rid/*" -DestinationPath "NotchIsland-Windows-$rid.zip" -Force
+          }
+
+      - name: Start the app and take screenshots
+        shell: pwsh
+        run: ./scripts/smoke-test.ps1 -Exe publish/win-x64/NotchIsland.exe -Out screenshots
+
+      - name: Upload Windows app (Intel and AMD, 64-bit)
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          retention-days: 3
+          name: NotchIsland-Windows-x64 (most PCs)
+          path: windows/publish/win-x64
+
+      - name: Upload Windows app (ARM)
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          retention-days: 3
+          name: NotchIsland-Windows-ARM64 (Snapdragon PCs only)
+          path: windows/publish/win-arm64
+
+      - name: Upload Windows app (32-bit)
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          retention-days: 3
+          name: NotchIsland-Windows-x86 (32-bit Windows only)
+          path: windows/publish/win-x86
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          retention-days: 3
+          name: windows-screenshots
+          path: windows/screenshots

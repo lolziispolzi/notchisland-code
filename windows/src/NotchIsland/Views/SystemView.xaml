@@ -1,0 +1,11 @@
+<UserControl x:Class="NotchIsland.Views.SystemView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:NotchIsland.Views">
+    <UniformGrid Columns="4" DataContext="{Binding SystemMonitor}">
+        <v:StatTile Title="CPU" Value="{Binding CpuLabel}" Fraction="{Binding Cpu}" Accent="#0A84FF" />
+        <v:StatTile Title="MEMORY" Value="{Binding MemoryFraction, StringFormat={}{0:P0}}" Detail="{Binding MemoryLabel}" Fraction="{Binding MemoryFraction}" Accent="#BF5AF2" />
+        <v:StatTile Title="NETWORK" Value="{Binding DownloadLabel}" Detail="{Binding UploadLabel, StringFormat=↑ {0}}" Fraction="-1" Accent="#30D158" Glyph="&#xE896;" />
+        <v:StatTile Title="{Binding DiskName, StringFormat=DISK {0}}" Value="{Binding DiskFraction, StringFormat={}{0:P0}}" Detail="{Binding DiskLabel}" Fraction="{Binding DiskFraction}" Accent="#FF9F0A" />
+    </UniformGrid>
+</UserControl>

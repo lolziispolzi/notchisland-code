@@ -1,0 +1,15 @@
+{
+  "name": "notchisland-remote",
+  "version": "1.0.0",
+  "description": "NotchIsland Remote Access: relay and phone web app",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "test": "node test/e2e.mjs",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.170.0"
+  },
+  "private": true
+}

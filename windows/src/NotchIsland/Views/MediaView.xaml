@@ -1,0 +1,99 @@
+<UserControl x:Class="NotchIsland.Views.MediaView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:NotchIsland.Views"
+             xmlns:core="clr-namespace:NotchIsland.Core;assembly=NotchIsland.Core">
+    <Grid>
+        <!-- Full player and clock -->
+        <Grid x:Name="Player" Visibility="{Binding MediaShowsLyrics, Converter={StaticResource VisibleIf}, ConverterParameter=invert}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Border x:Name="Artwork" Width="84" Height="84" CornerRadius="14" Background="#1AFFFFFF"
+                    VerticalAlignment="Center" Cursor="Hand" ToolTip="Open the player" MouseLeftButtonUp="OpenPlayer">
+                <Border.Clip>
+                    <RectangleGeometry Rect="0,0,84,84" RadiusX="14" RadiusY="14" />
+                </Border.Clip>
+                <Grid>
+                    <TextBlock Text="{x:Static core:Glyphs.MusicNote}" FontFamily="{StaticResource IconFont}" FontSize="28"
+                               Foreground="#80FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Image Source="{Binding Media.Artwork}" Stretch="UniformToFill" />
+                </Grid>
+            </Border>
+
+            <!-- Playing -->
+            <StackPanel Grid.Column="1" Width="230" Margin="14,0,0,0" VerticalAlignment="Center"
+                        Visibility="{Binding Media.Track, Converter={StaticResource VisibleIf}}">
+                <TextBlock Text="{Binding Media.Track.Title}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="Subtitle" FontSize="12.5" Foreground="{StaticResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis" Margin="0,1,0,6">
+                    <Run Text="{Binding Media.Track.Artist, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Media.AppName, Mode=OneWay}" />
+                </TextBlock>
+                <v:SeekBar x:Name="Seek" Elapsed="{Binding Elapsed}" Duration="{Binding Media.Track.Duration}" Margin="0,0,0,4" />
+                <StackPanel Orientation="Horizontal">
+                    <ToggleButton Style="{StaticResource IconButton}" Content="{x:Static core:Glyphs.Shuffle}" FontSize="11" ToolTip="Shuffle"
+                                  IsChecked="{Binding Media.Shuffle, Mode=OneWay}" Click="Shuffle"
+                                  Opacity="{Binding Media.Shuffle, Converter={StaticResource DimUnless}}"
+                                  Visibility="{Binding Media.CanShuffle, Converter={StaticResource VisibleIf}}" />
+                    <Button Style="{StaticResource IconButton}" Content="{x:Static core:Glyphs.Previous}" FontSize="14" Click="Previous" ToolTip="Previous" />
+                    <Button Style="{StaticResource IconButton}" x:Name="PlayPauseButton" FontSize="20" Width="36" Click="PlayPause" />
+                    <Button Style="{StaticResource IconButton}" Content="{x:Static core:Glyphs.Next}" FontSize="14" Click="Next" ToolTip="Next" />
+                    <ToggleButton Style="{StaticResource IconButton}" Content="{x:Static core:Glyphs.Repeat}" FontSize="11" ToolTip="Repeat"
+                                  IsChecked="{Binding Media.Repeating, Mode=OneWay}" Click="Repeat"
+                                  Opacity="{Binding Media.Repeating, Converter={StaticResource DimUnless}}"
+                                  Visibility="{Binding Media.CanRepeat, Converter={StaticResource VisibleIf}}" />
+                    <Button Style="{StaticResource IconButton}" Content="{x:Static core:Glyphs.Lyrics}" FontSize="12" ToolTip="Show lyrics"
+                            Click="ShowLyrics" Visibility="{Binding Settings.LyricsEnabled, Converter={StaticResource VisibleIf}}" />
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Nothing playing -->
+            <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center"
+                        Visibility="{Binding Media.Track, Converter={StaticResource VisibleIf}, ConverterParameter=invert}">
+                <TextBlock Text="Nothing playing" FontSize="15" FontWeight="SemiBold" />
+                <TextBlock Text="Play something in Spotify, a browser or any media app." FontSize="12"
+                           Foreground="{StaticResource TertiaryTextBrush}" Margin="0,2,0,8" />
+                <Button Style="{StaticResource PillButton}" Content="Open Spotify" HorizontalAlignment="Left" Click="OpenPlayer" />
+            </StackPanel>
+
+            <!-- Clock -->
+            <StackPanel Grid.Column="3" VerticalAlignment="Center" HorizontalAlignment="Right">
+                <TextBlock Text="{Binding Now, Converter={StaticResource DateFormat}, ConverterParameter=t}" FontSize="34"
+                           FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                <TextBlock Text="{Binding Now, Converter={StaticResource DateFormat}, ConverterParameter='dddd, d MMM'}" FontSize="13"
+                           FontWeight="Medium" Foreground="{StaticResource SecondaryTextBrush}" HorizontalAlignment="Right" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Lyrics: a compact player on the left -->
+        <Grid Visibility="{Binding MediaShowsLyrics, Converter={StaticResource VisibleIf}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="150" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center">
+                <Border Width="56" Height="56" CornerRadius="10" HorizontalAlignment="Left" Background="#1AFFFFFF"
+                        Cursor="Hand" MouseLeftButtonUp="HideLyrics" ToolTip="Back to the player">
+                    <Border.Clip>
+                        <RectangleGeometry Rect="0,0,56,56" RadiusX="10" RadiusY="10" />
+                    </Border.Clip>
+                    <Image Source="{Binding Media.Artwork}" Stretch="UniformToFill" />
+                </Border>
+                <TextBlock Text="{Binding Media.Track.Title}" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,6,0,0" />
+                <TextBlock Text="{Binding Media.Track.Artist}" Style="{StaticResource Caption}" />
+                <StackPanel Orientation="Horizontal" Margin="-6,4,0,0">
+                    <Button Style="{StaticResource IconButton}" Content="{x:Static core:Glyphs.Previous}" FontSize="12" Click="Previous" />
+                    <Button Style="{StaticResource IconButton}" x:Name="SmallPlayPause" FontSize="15" Click="PlayPause" />
+                    <Button Style="{StaticResource IconButton}" Content="{x:Static core:Glyphs.Next}" FontSize="12" Click="Next" />
+                </StackPanel>
+            </StackPanel>
+            <Grid Grid.Column="1" Margin="12,0,0,0">
+                <v:SyncedLyricsView Lyrics="{Binding Lyrics.Lyrics}" Translations="{Binding Lyrics.Translations}" Current="{Binding CurrentLyricIndex}" LineSize="15" />
+                <TextBlock x:Name="LyricsStatus" Style="{StaticResource Caption}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>
