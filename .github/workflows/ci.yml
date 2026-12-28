@@ -7,18 +7,22 @@ on:
   pull_request:
     paths: ["Sources/**", "Tests/**", "Package.*", "Packaging/**", "scripts/**", ".github/workflows/ci.yml"]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "Machine: macos-15, or macos-15-intel when no arm64 Mac is free"
+        default: macos-15
 
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.runner }}
   cancel-in-progress: true
 
 jobs:
   build-and-test:
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     steps:
       - uses: actions/checkout@v4
 

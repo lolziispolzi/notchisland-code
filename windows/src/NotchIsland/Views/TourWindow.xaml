@@ -38,7 +38,7 @@
         <Grid x:Name="Steps" Margin="28,22,28,0">
             <StackPanel>
                 <TextBlock Style="{StaticResource Heading}" Text="Hi, I'm Blot" />
-                <TextBlock Style="{StaticResource Body}" Text="I live in your island, at the top centre of the screen." />
+                <TextBlock Style="{StaticResource Body}" Text="I live in your island, at the top center of the screen." />
                 <TextBlock x:Name="OpenHint" Style="{StaticResource Body}" />
                 <TextBlock Style="{StaticResource Body}" Text="While it's closed, it shows what's happening: music, a live score, your next event or a timer." />
                 <TextBlock Style="{StaticResource Body}" Text="Drag a file onto it to keep the file handy." />
